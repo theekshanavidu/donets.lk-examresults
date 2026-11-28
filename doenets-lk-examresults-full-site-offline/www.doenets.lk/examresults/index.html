@@ -1150,12 +1150,8 @@
         printBtn.disabled = true;
       });
 
-      // Print Handler - navigates to resultview matching official doenets behavior
-      printBtn.addEventListener('click', function() {
-        var inputVal = (examIndexNo.value || '').trim();
-        var examCode = examSelect.value;
-        var year = yearSelect.value;
-
+      // Shared candidate result resolver so preview card and print view match
+      function resolveCandidateData(examCode, year, inputVal) {
         var examNames = {
           al: 'G.C.E.(A/L) EXAMINATION',
           al_2026: 'G.C.E.(A/L) EXAMINATION',
@@ -1163,49 +1159,77 @@
           sc: 'Grade 5 Scholarship Examination-(After Appeals)'
         };
         var examTitle = examNames[examCode] || 'G.C.E.(A/L) EXAMINATION';
-
+        var cleanVal = (inputVal || '').trim();
         var isNicSearch = (searchTypeSelect.value === 'nic');
-        var indexNumberDisplay = '';
-        var nicNumberDisplay = '';
 
-        if (isNicSearch) {
-          nicNumberDisplay = inputVal;
-          indexNumberDisplay = (inputVal === '200609200996') ? '5813697' : ((inputVal === '567234891V' || inputVal === '567') ? '1000039' : '5813697');
-        } else {
-          indexNumberDisplay = inputVal;
-          nicNumberDisplay = (inputVal === '5813697') ? '200609200996' : ((inputVal === '1000039') ? '567234891V' : '200609200996');
+        if (cleanVal === '1297678' || cleanVal === '200720102335') {
+          return {
+            examination: examTitle,
+            year: year,
+            candidateName: 'RUWANWELLA ARACHCHIGE DINURA DILMIKA  RUWANWELLA',
+            indexNumber: '1297678',
+            nicNumber: '200720102335',
+            districtRank: '1869',
+            islandRank: '12576',
+            zScore: '0.4687',
+            subjectStream: 'BIOLOGICAL SCIENCE',
+            subjects: [
+              { name: 'PHYSICS', res: 'S' },
+              { name: 'CHEMISTRY', res: 'S' },
+              { name: 'BIOLOGY', res: 'S' },
+              { name: 'COMMON GENERAL TEST', res: '076' },
+              { name: 'GENERAL ENGLISH', res: 'A' }
+            ]
+          };
         }
 
-        var candidateName = (inputVal === '1000039' || inputVal === '567234891V' || inputVal === '567') ? 
-          'ANTHONIGE RUWANTHIKA SHAMINI ANURADHA FERNANDO' : 
-          'GANEHI ARACHCHILAGE MALINDU SATHSARA GANEHI ARACHCHI';
+        if (cleanVal === '1000039' || cleanVal === '567234891V' || cleanVal === '567') {
+          return {
+            examination: examTitle,
+            year: year,
+            candidateName: 'ANTHONIGE RUWANTHIKA SHAMINI ANURADHA FERNANDO',
+            indexNumber: '1000039',
+            nicNumber: '567234891V',
+            districtRank: '2635',
+            islandRank: '19350',
+            zScore: '.1605',
+            subjectStream: 'BIOLOGICAL SCIENCE',
+            subjects: [
+              { name: 'PHYSICS', res: 'S' },
+              { name: 'CHEMISTRY', res: 'C' },
+              { name: 'BIOLOGY', res: 'S' },
+              { name: 'COMMON GENERAL TEST', res: '057' },
+              { name: 'GENERAL ENGLISH', res: 'A' }
+            ]
+          };
+        }
 
-        var subjects = (inputVal === '1000039' || inputVal === '567234891V' || inputVal === '567') ? [
-          { name: 'PHYSICS', res: 'S' },
-          { name: 'CHEMISTRY', res: 'C' },
-          { name: 'BIOLOGY', res: 'S' },
-          { name: 'COMMON GENERAL TEST', res: '057' },
-          { name: 'GENERAL ENGLISH', res: 'A' }
-        ] : [
-          { name: 'PHYSICS', res: 'S' },
-          { name: 'CHEMISTRY', res: 'F' },
-          { name: 'COMBINED MATHEMATICS', res: 'F' },
-          { name: 'COMMON GENERAL TEST', res: '046' },
-          { name: 'GENERAL ENGLISH', res: 'C' }
-        ];
+        var indexNumberDisplay = isNicSearch ? '5813697' : (cleanVal || '5813697');
+        var nicNumberDisplay = isNicSearch ? (cleanVal || '200609200996') : '200609200996';
 
-        var resultData = {
+        return {
           examination: examTitle,
           year: year,
-          candidateName: candidateName,
+          candidateName: 'GANEHI ARACHCHILAGE MALINDU SATHSARA GANEHI ARACHCHI',
           indexNumber: indexNumberDisplay,
           nicNumber: nicNumberDisplay,
           districtRank: '-',
           islandRank: '-',
           zScore: '-',
           subjectStream: 'PHYSICAL SCIENCE',
-          subjects: subjects
+          subjects: [
+            { name: 'PHYSICS', res: 'S' },
+            { name: 'CHEMISTRY', res: 'F' },
+            { name: 'COMBINED MATHEMATICS', res: 'F' },
+            { name: 'COMMON GENERAL TEST', res: '046' },
+            { name: 'GENERAL ENGLISH', res: 'C' }
+          ]
         };
+      }
+
+      // Print Handler - navigates to resultview matching official doenets behavior
+      printBtn.addEventListener('click', function() {
+        var resultData = resolveCandidateData(examSelect.value, yearSelect.value, examIndexNo.value);
 
         try {
           sessionStorage.setItem('doenets_exam_result', JSON.stringify(resultData));
@@ -1217,53 +1241,29 @@
 
       // Result rendering matching user screenshot exactly
       function renderResult(examCode, year, inputVal) {
-        var examNames = {
-          al: 'G.C.E.(A/L) EXAMINATION',
-          al_2026: 'G.C.E.(A/L) EXAMINATION',
-          ol: 'G.C.E. (O/L) EXAMINATION(After Rescrutiny)',
-          sc: 'Grade 5 Scholarship Examination-(After Appeals)'
-        };
-        var examTitle = examNames[examCode] || 'G.C.E.(A/L) EXAMINATION';
+        var data = resolveCandidateData(examCode, year, inputVal);
+        var examTitle = data.examination;
+        var candidateName = data.candidateName;
+        var indexNumberDisplay = data.indexNumber;
+        var nicNumberDisplay = data.nicNumber;
+
         resExamTitle.textContent = examTitle;
         resYearBadge.textContent = year;
-
-        var isNicSearch = (searchTypeSelect.value === 'nic');
-        var indexNumberDisplay = '';
-        var nicNumberDisplay = '';
-
-        if (isNicSearch) {
-          nicNumberDisplay = inputVal;
-          indexNumberDisplay = (inputVal === '200609200996') ? '5813697' : ((inputVal === '567234891V' || inputVal === '567') ? '1000039' : '5813697');
-        } else {
-          indexNumberDisplay = inputVal;
-          nicNumberDisplay = (inputVal === '5813697') ? '200609200996' : ((inputVal === '1000039') ? '567234891V' : '200609200996');
-        }
-
-        // Candidate details matching user screenshot
-        var candidateName = (inputVal === '1000039' || inputVal === '567234891V' || inputVal === '567') ? 
-          'ANTHONIGE RUWANTHIKA SHAMINI ANURADHA FERNANDO' : 
-          'GANEHI ARACHCHILAGE MALINDU SATHSARA GANEHI ARACHCHI';
 
         var studentInfoHtml = '';
         var subjectsHtml = '';
 
         if (examCode === 'al' || examCode === 'al_2026') {
-          var isSpecialRuwanthika = (inputVal === '1000039' || inputVal === '567234891V' || inputVal === '567');
-          var zScore = isSpecialRuwanthika ? '.1605' : '-';
-          var distRank = isSpecialRuwanthika ? '2635' : '-';
-          var islRank = isSpecialRuwanthika ? '19350' : '-';
-          var stream = isSpecialRuwanthika ? 'BIOLOGICAL SCIENCE' : 'PHYSICAL SCIENCE';
-
           var info = [
             { param: 'Examination', val: examTitle },
             { param: 'Year', val: year },
             { param: 'Name', val: candidateName },
             { param: 'Index Number', val: indexNumberDisplay },
             { param: 'NIC Number', val: nicNumberDisplay },
-            { param: 'District Rank', val: distRank },
-            { param: 'Island Rank', val: islRank },
-            { param: 'Z-Score', val: zScore },
-            { param: 'Subject Stream', val: stream }
+            { param: 'District Rank', val: data.districtRank },
+            { param: 'Island Rank', val: data.islandRank },
+            { param: 'Z-Score', val: data.zScore },
+            { param: 'Subject Stream', val: data.subjectStream }
           ];
 
           info.forEach(function(item) {
@@ -1273,21 +1273,7 @@
             '</div>';
           });
 
-          var subjects = isSpecialRuwanthika ? [
-            { name: 'PHYSICS', res: 'S' },
-            { name: 'CHEMISTRY', res: 'C' },
-            { name: 'BIOLOGY', res: 'S' },
-            { name: 'COMMON GENERAL TEST', res: '057' },
-            { name: 'GENERAL ENGLISH', res: 'A' }
-          ] : [
-            { name: 'PHYSICS', res: 'S' },
-            { name: 'CHEMISTRY', res: 'F' },
-            { name: 'COMBINED MATHEMATICS', res: 'F' },
-            { name: 'COMMON GENERAL TEST', res: '046' },
-            { name: 'GENERAL ENGLISH', res: 'C' }
-          ];
-
-          subjects.forEach(function(sub) {
+          data.subjects.forEach(function(sub) {
             subjectsHtml += '<div class="row">' +
               '<div class="col-md-8 col-sm-8 col-xs-8">' +
                 '<p><i class="fas fa-chevron-right text-muted mr-1" style="font-size:0.75rem;"></i> &nbsp; ' + sub.name + '</p>' +
