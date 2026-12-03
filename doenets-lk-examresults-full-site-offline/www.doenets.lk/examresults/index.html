@@ -1162,10 +1162,26 @@
         var cleanVal = (inputVal || '').trim();
         var isNicSearch = (searchTypeSelect.value === 'nic');
 
-        if (cleanVal === '1297678' || cleanVal === '200720102335') {
-          return {
-            examination: examTitle,
-            year: year,
+        var candidatePresets = [
+          {
+            keys: ['1422014', '200852302075'],
+            candidateName: 'GAJAWEERA ARACHCHILLAGE SANDUNIKA NETHMINI GAJAWEERA',
+            indexNumber: '1422014',
+            nicNumber: '200852302075',
+            districtRank: '-',
+            islandRank: '-',
+            zScore: '0.6958',
+            subjectStream: 'NON',
+            subjects: [
+              { name: 'PHYSICS', res: 'S' },
+              { name: 'INFORMATION & COMMUNICATION TECHNOLOGY', res: 'B' },
+              { name: 'COMBINED MATHEMATICS', res: 'S' },
+              { name: 'COMMON GENERAL TEST', res: '065' },
+              { name: 'GENERAL ENGLISH', res: 'C' }
+            ]
+          },
+          {
+            keys: ['1297678', '200720102335'],
             candidateName: 'RUWANWELLA ARACHCHIGE DINURA DILMIKA  RUWANWELLA',
             indexNumber: '1297678',
             nicNumber: '200720102335',
@@ -1180,13 +1196,9 @@
               { name: 'COMMON GENERAL TEST', res: '076' },
               { name: 'GENERAL ENGLISH', res: 'A' }
             ]
-          };
-        }
-
-        if (cleanVal === '1000039' || cleanVal === '567234891V' || cleanVal === '567') {
-          return {
-            examination: examTitle,
-            year: year,
+          },
+          {
+            keys: ['1000039', '567234891V', '567'],
             candidateName: 'ANTHONIGE RUWANTHIKA SHAMINI ANURADHA FERNANDO',
             indexNumber: '1000039',
             nicNumber: '567234891V',
@@ -1201,7 +1213,25 @@
               { name: 'COMMON GENERAL TEST', res: '057' },
               { name: 'GENERAL ENGLISH', res: 'A' }
             ]
-          };
+          }
+        ];
+
+        for (var i = 0; i < candidatePresets.length; i++) {
+          if (candidatePresets[i].keys.indexOf(cleanVal) !== -1) {
+            var match = candidatePresets[i];
+            return {
+              examination: examTitle,
+              year: year,
+              candidateName: match.candidateName,
+              indexNumber: match.indexNumber,
+              nicNumber: match.nicNumber,
+              districtRank: match.districtRank,
+              islandRank: match.islandRank,
+              zScore: match.zScore,
+              subjectStream: match.subjectStream,
+              subjects: match.subjects
+            };
+          }
         }
 
         var indexNumberDisplay = isNicSearch ? '5813697' : (cleanVal || '5813697');
